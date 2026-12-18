@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="background:#101010">
+	<title>Umbra</title>
+	<foreignObject width="100%" height="100%">
+		<iframe xmlns="http://www.w3.org/1999/xhtml" src="./packed.html" title="Umbra" allow="fullscreen" style="display:block;width:100%;height:100%;border:0"/>
+	</foreignObject>
+</svg>
