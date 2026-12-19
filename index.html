@@ -4014,7 +4014,7 @@ THE SOFTWARE.
   <div style="display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:.4rem">
     <button id="umbra-games-back" type="button" style="border:0;border-radius:.6rem;background:#252525;color:#f5f5f5;padding:.55rem .9rem;cursor:pointer;font:inherit">← Back</button>
   </div>
-  <div id="umbra-games-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:1rem;margin-top:1.2rem"></div>
+  <div id="umbra-games-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:1rem;margin-top:1.2rem"></div>
 </section>
 <script>
 (function(){
@@ -4093,7 +4093,7 @@ THE SOFTWARE.
     '#cats{display:flex;gap:.45rem;flex-wrap:wrap;padding:.8rem clamp(1rem,3vw,2rem) 0}',
     '.chip{background:#1d1d1d;border-radius:999px;padding:.38rem .8rem;font-size:.85rem}',
     '.chip[aria-pressed="true"]{background:#eee;color:#151515;border-color:#eee;font-weight:700}',
-    '#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:1rem;padding:1rem clamp(1rem,3vw,2rem)}',
+    '#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:1rem;padding:1rem clamp(1rem,3vw,2rem)}',
     '.card{display:grid;gap:.4rem;text-align:left;border-radius:.85rem;background:#1d1d1d;padding:.55rem;color:#f5f5f5}',
     '.card:hover,.card:focus-visible{background:#303030;border-color:#aaa}',
     '.card img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:saturate(.3);border-radius:.5rem;background:#202020;display:block}',
@@ -4126,7 +4126,7 @@ THE SOFTWARE.
     'var REMIX_CSS="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css";',
     'var grid=document.getElementById("grid"), status=document.getElementById("status"), catsEl=document.getElementById("cats"), pgEl=document.getElementById("pg"), qEl=document.getElementById("q");',
     'var player=document.getElementById("player"), pFrame=document.getElementById("p-frame"), pTitle=document.getElementById("p-title");',
-    'var page=1, pages=1, q="", cat="", LIM=24, seq=0;',
+    'var page=1, pages=1, q="", cat="", LIM=24, seq=0, lastTrigger=null, opening=false;',
     'function icons(){ try{ if(window.lucide) lucide.createIcons(); }catch(e){} }',
     'function fail(msg){ status.textContent = msg; }',
     'function render(games){',
@@ -4136,7 +4136,7 @@ THE SOFTWARE.
     '    var t=document.createElement("strong"); t.textContent=g.name;',
     '    var c=document.createElement("small"); c.textContent=g.category||"";',
     '    b.append(img,t,c);',
-    '    b.addEventListener("click",function(){ openGame(g); });',
+    '    b.addEventListener("click",function(){ openGame(g, b); });',
     '    return b;',
     '  }));',
     '  pgEl.textContent = pages > 1 ? ("Page " + page + " of " + pages) : "";',
@@ -4156,13 +4156,16 @@ THE SOFTWARE.
     '    status.textContent = games.length ? "" : "No games found.";',
     '  }catch(e){ if(my===seq) fail("Could not load games: " + (e && e.message || e)); }',
     '}',
-    'async function openGame(g){',
+    'function setPlaying(playing){ document.querySelectorAll("header,#cats,#grid,#pager").forEach(function(el){ el.inert=playing; }); }',
+    'async function openGame(g, trigger){',
+    '  if(opening || !player.hidden) return;',
+    '  opening=true; lastTrigger=trigger;',
     '  try{ status.textContent="Loading " + g.name + "…";',
     '    var r=await Lumin.getGameUrl(g.id);',
-    '    pTitle.textContent=g.name; player.hidden=false; pFrame.src=r.url; status.textContent="";',
-    '  }catch(e){ fail("Could not start game: " + (e && e.message || e)); }',
+    '    pTitle.textContent=g.name; player.hidden=false; setPlaying(true); pFrame.src=r.url; status.textContent=""; document.getElementById("p-close").focus();',
+    '  }catch(e){ fail("Could not start game: " + (e && e.message || e)); } finally { opening=false; }',
     '}',
-    'function closePlayer(){ player.hidden=true; pFrame.removeAttribute("src"); }',
+    'function closePlayer(){ player.hidden=true; pFrame.removeAttribute("src"); setPlaying(false); (lastTrigger?.isConnected ? lastTrigger : qEl).focus(); }',
     'document.getElementById("p-close").addEventListener("click", closePlayer);',
     'document.getElementById("p-fs").addEventListener("click",function(){ var el=document.getElementById("player"); try{ var pr=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} });',
     'document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !player.hidden) closePlayer(); });',
