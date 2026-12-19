@@ -3727,21 +3727,18 @@ THE SOFTWARE.
 	
 
 
-<section id="umbra-games" hidden aria-label="Games" style="position:fixed;inset:0;z-index:90;overflow:auto;background:#100e14;color:#f9f7ff;padding:1.4rem clamp(1rem,4vw,3rem) 3rem">
+<section id="umbra-games" hidden="hidden" aria-label="Games" style="position:fixed;inset:0;z-index:90;overflow:auto;background:#111;color:#f5f5f5;padding:1.4rem clamp(1rem,4vw,3rem) 3rem">
   <div style="display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:.4rem">
-    <button id="umbra-games-back" type="button" style="border:0;border-radius:.6rem;background:#201b27;color:#f9f7ff;padding:.55rem .9rem;cursor:pointer;font:inherit">← Back</button>
-    <h1 style="margin:0;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.04em">Games</h1>
-    <span style="color:#b2aabd;font-size:.85rem">Play instantly — every game loads through Wisp, right here in Umbra</span>
+    <button id="umbra-games-back" type="button" style="border:0;border-radius:.6rem;background:#252525;color:#f5f5f5;padding:.55rem .9rem;cursor:pointer;font:inherit">← Back</button>
   </div>
-  <div id="umbra-games-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1rem;margin-top:1.2rem"></div>
+  <div id="umbra-games-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:1rem;margin-top:1.2rem"></div>
 </section>
-<script>
+<script><![CDATA[
 (function(){
   // Built-in Games page: part of this file; game pages themselves are fetched
   // through Wisp by the normal proxied navigation (goToUrl) when a card is clicked.
   var GAMES = [
     {title:'Obsidian Store', desc:'Browser games store', icon:'🎮', url:'https://playobsidian.com/store'},
-    {title:'Astra Lite', desc:'Classic games, light client', icon:'🚀', url:'http://astra-education.top/lite'},
     {title:'CrazyGames', desc:'Free online games', icon:'🕹️', url:'https://www.crazygames.com/'},
     {title:'Poki', desc:'Games for everyone', icon:'👾', url:'https://poki.com/'},
     {title:'Y8 Games', desc:'Play games online', icon:'⭐', url:'https://www.y8.com/'}
@@ -3754,15 +3751,15 @@ THE SOFTWARE.
       var b = document.createElement('button');
       b.type = 'button';
       b.dataset.url = g.url;
-      b.style.cssText = 'display:grid;gap:.45rem;text-align:left;border:1px solid #ffffff14;border-radius:.9rem;background:#201b27;color:#f9f7ff;padding:1rem;cursor:pointer;font:inherit';
-      b.addEventListener('mouseenter', function(){ b.style.background = '#2b2036'; });
-      b.addEventListener('mouseleave', function(){ b.style.background = '#201b27'; });
+      b.style.cssText = 'display:grid;gap:.45rem;text-align:left;border-radius:.9rem;background:#252525;color:#f5f5f5;padding:1rem;cursor:pointer;font:inherit';
+      b.addEventListener('mouseenter', function(){ b.style.background = '#303030'; });
+      b.addEventListener('mouseleave', function(){ b.style.background = '#252525'; });
       var icon = document.createElement('span');
       icon.textContent = g.icon;
-      icon.style.cssText = 'display:grid;place-items:center;aspect-ratio:16/9;width:100%;border-radius:.55rem;background:#332a3d;font-size:2.6rem';
+      icon.style.cssText = 'display:grid;place-items:center;aspect-ratio:16/9;width:100%;border-radius:.55rem;background:#272727;font-size:2.6rem';
       var t = document.createElement('strong'); t.textContent = g.title; t.style.fontSize = '.98rem';
-      var d = document.createElement('small'); d.textContent = g.desc; d.style.color = '#b2aabd';
-      var s = document.createElement('small'); s.textContent = 'Play via Wisp ▷'; s.style.color = '#e4c2ff';
+      var d = document.createElement('small'); d.textContent = g.desc; d.style.color = '#aaa';
+      var s = document.createElement('small'); s.textContent = 'Play via Wisp ▷'; s.style.color = '#eee';
       b.append(icon, t, d, s);
       b.addEventListener('click', function(){
         panel.hidden = true;
@@ -3789,9 +3786,9 @@ THE SOFTWARE.
   }, true);
   panel.addEventListener('click', function(e){ if (e.target === panel) closeGames(); });
 })();
-</script>
+]]></script>
 
-<script>
+<script><![CDATA[
 (function(){
   // Built-in Games page (Lumin headless, Umbra themed), hosted in the panel iframe.
   // The iframe is srcdoc, so its fetch/XHR go through Umbra's srcdoc bridge and every
@@ -3802,25 +3799,26 @@ THE SOFTWARE.
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<title>Games</title>',
     '<style>',
-    'body{margin:0;background:#101214;color:#e8eef0;font-family:system-ui,sans-serif}',
-    'header{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:1rem clamp(1rem,3vw,2rem);background:#171717;border-bottom:1px solid #ffffff14;position:sticky;top:0;z-index:3}',
-    'header .logo{display:flex;align-items:center;gap:.55rem;font-weight:750;font-size:1.1rem}',
-    'header .logo svg{width:1.5rem;height:1.5rem;color:#43c692}',
+    'body{margin:0;background:#111;color:#f5f5f5;font-family:system-ui,sans-serif}',
+    'header{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:1rem clamp(1rem,3vw,2rem);background:#171717;position:sticky;top:0;z-index:3}',
+    'header .logo{margin:0;display:flex;align-items:center;gap:.55rem;font-weight:750;font-size:1.1rem}',
+    'header .logo svg{width:1.5rem;height:1.5rem;color:#eee}',
     'button{font:inherit;cursor:pointer;color:inherit}',
-    '.hbtn{border:1px solid #ffffff1f;background:#202020;border-radius:.6rem;padding:.5rem .8rem;display:inline-flex;align-items:center;gap:.45rem}',
-    '.hbtn:hover{background:#23282c}',
-    '#q{flex:1;min-width:12rem;max-width:26rem;background:#202020;border:1px solid #ffffff14;border-radius:.65rem;color:#e8eef0;padding:.6rem .9rem}',
+    '.hbtn{background:#202020;border-radius:.6rem;padding:.5rem .8rem;display:inline-flex;align-items:center;gap:.45rem}',
+    '.hbtn:hover{background:#303030}',
+    '#q{flex:1;min-width:min(12rem,100%);max-width:26rem;background:#202020;border-radius:.65rem;color:#f5f5f5;padding:.6rem .9rem}',
     '#cats{display:flex;gap:.45rem;flex-wrap:wrap;padding:.8rem clamp(1rem,3vw,2rem) 0}',
-    '.chip{border:1px solid #ffffff1a;background:#1b1f22;border-radius:999px;padding:.38rem .8rem;font-size:.85rem}',
-    '.chip[aria-pressed="true"]{background:#43c692;color:#06231a;border-color:#43c692;font-weight:700}',
-    '#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1rem;padding:1rem clamp(1rem,3vw,2rem)}',
-    '.card{display:grid;gap:.4rem;text-align:left;border:1px solid #ffffff14;border-radius:.85rem;background:#1b1f22;padding:.55rem;color:#e8eef0}',
-    '.card:hover,.card:focus-visible{background:#23282c;border-color:#43c69266}',
-    '.card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.5rem;background:#202020;display:block}',
+    '.chip{background:#1d1d1d;border-radius:999px;padding:.38rem .8rem;font-size:.85rem}',
+    '.chip[aria-pressed="true"]{background:#eee;color:#151515;border-color:#eee;font-weight:700}',
+    '#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr));gap:1rem;padding:1rem clamp(1rem,3vw,2rem)}',
+    '.card{display:grid;gap:.4rem;text-align:left;border-radius:.85rem;background:#1d1d1d;padding:.55rem;color:#f5f5f5}',
+    '.card:hover,.card:focus-visible{background:#303030;border-color:#aaa}',
+    '.card img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:saturate(.3);border-radius:.5rem;background:#202020;display:block}',
+    ':focus-visible{outline:2px solid #eee;outline-offset:3px}.card:hover img,.card:focus-visible img{filter:saturate(.8)}',
     '.card strong{font-size:.92rem;overflow-wrap:anywhere}',
-    '.card small{color:#8fa3ab}',
-    '#status{padding:0 clamp(1rem,3vw,2rem) 1rem;color:#8fa3ab;min-height:1.4rem}',
-    '#pager{display:flex;align-items:center;gap:.8rem;justify-content:center;padding:0 0 2rem;color:#8fa3ab}',
+    '.card small{color:#aaa}',
+    '#status{padding:0 clamp(1rem,3vw,2rem) 1rem;color:#aaa;min-height:1.4rem}',
+    '#pager{display:flex;align-items:center;gap:.8rem;justify-content:center;padding:0 0 2rem;color:#aaa}',
     '#player{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column}',
     '#player[hidden]{display:none}',
     '#p-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem;background:#171717;border-bottom:1px solid #ffffff14}',
@@ -3829,7 +3827,7 @@ THE SOFTWARE.
     '.ic{width:1.05em;height:1.05em;vertical-align:-.15em}',
     '</style></head><body>',
     '<header>',
-    '<span class="logo"><i data-lucide="gamepad-2"></i>Games</span>',
+    '<h1 class="logo"><i data-lucide="gamepad-2"></i>Games</h1>',
     '<input id="q" type="search" placeholder="Search 1,000+ games" aria-label="Search games">',
     '<button class="hbtn" id="rnd"><i class="ri-shuffle-line"></i>Random</button>',
     '</header>',
@@ -3848,10 +3846,10 @@ THE SOFTWARE.
     'var page=1, pages=1, q="", cat="", LIM=24, seq=0;',
     'function icons(){ try{ if(window.lucide) lucide.createIcons(); }catch(e){} }',
     'function fail(msg){ status.textContent = msg; }',
-    'function render(games, imgs){',
+    'function render(games){',
     '  grid.replaceChildren.apply(grid, games.map(function(g, i){',
     '    var b=document.createElement("button"); b.type="button"; b.className="card";',
-    '    var img=document.createElement("img"); img.alt=""; img.loading="lazy"; if(imgs[i]) img.src=imgs[i]; img.addEventListener("error",function(){ img.removeAttribute("src"); },{once:true});',
+    '    var img=document.createElement("img"); img.alt=""; img.loading="lazy"; if(g.image_token) Lumin.getImageUrl(g.image_token).then(function(url){ if(img.isConnected && url) img.src=url; }).catch(function(){}); img.addEventListener("error",function(){ img.removeAttribute("src"); },{once:true});',
     '    var t=document.createElement("strong"); t.textContent=g.name;',
     '    var c=document.createElement("small"); c.textContent=g.category||"";',
     '    b.append(img,t,c);',
@@ -3870,9 +3868,8 @@ THE SOFTWARE.
     '    var games=res.games||[];',
     '    if(cat) games=games.filter(function(g){ return g.category===cat; }).slice(0,LIM);',
     '    pages=res.pages||1;',
-    '    var imgs=await Promise.all(games.map(function(g){ return Lumin.getImageUrl(g.image_token).catch(function(){return "";}); }));',
     '    if(my!==seq) return;',
-    '    render(games, imgs);',
+    '    render(games);',
     '    status.textContent = games.length ? "" : "No games found.";',
     '  }catch(e){ if(my===seq) fail("Could not load games: " + (e && e.message || e)); }',
     '}',
@@ -3891,8 +3888,7 @@ THE SOFTWARE.
     'var qt=0; qEl.addEventListener("input",function(){ clearTimeout(qt); qt=setTimeout(function(){ q=qEl.value.trim(); page=1; load(); },300); });',
     'document.getElementById("rnd").addEventListener("click",async function(){',
     '  try{ var r=await Lumin.getRandomGames(LIM); pages=1; page=1;',
-    '    var imgs=await Promise.all((r.games||[]).map(function(g){ return Lumin.getImageUrl(g.image_token).catch(function(){return "";}); }));',
-    '    render(r.games||[], imgs); status.textContent="";',
+    '    render(r.games||[]); status.textContent="";',
     '  }catch(e){ fail("Could not load random games."); }',
     '});',
     'try{',
@@ -3934,7 +3930,11 @@ THE SOFTWARE.
   }
   document.addEventListener('click', function(e){
     var b = e.target && e.target.closest ? e.target.closest('#umbra-games-back') : null;
-    if (b) _gamesRestoreAddr();
+    if (!b) return;
+    _gamesRestoreAddr();
+    document.getElementById('umbra-games-frame')?.remove();
+    requestAnimationFrame(() => document.getElementById('btnHome')?.focus());
+
   }, true);
   window.__umbraOpenGames = function(){
     var p = document.getElementById('umbra-games');
@@ -3955,12 +3955,12 @@ THE SOFTWARE.
     }
     var gf = document.getElementById('umbra-games-frame');
     if (!gf) {
-      gf = document.createElement('iframe');
+      gf = document.createElementNS('http://www.w3.org/1999/xhtml', 'iframe');
       gf.id = 'umbra-games-frame';
       gf.title = 'Games';
       gf.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads');
       gf.setAttribute('allow', 'autoplay; fullscreen; pointer-lock; gamepad');
-      gf.style.cssText = 'display:block;width:100%;height:calc(100dvh - 8.5rem);border:0;border-radius:.8rem;background:#101214;margin-top:1rem';
+      gf.style.cssText = 'display:block;width:100%;height:calc(100dvh - 8.5rem);border:0;border-radius:.8rem;background:#111;margin-top:1rem';
       p.appendChild(gf);
       var gr = document.getElementById('umbra-games-grid');
       if (gr) gr.style.display = 'none';
@@ -3969,16 +3969,16 @@ THE SOFTWARE.
     if (!gf.srcdoc) gf.srcdoc = GAMES_SRCDOC;
   };
 })();
-</script>
+]]></script>
 
-<style>
+<style><![CDATA[
 /* Compass needle spin (random direction on home/search presses; reset on page presses) */
 #compass-needle{transition:transform .9s cubic-bezier(.2,.8,.25,1) !important}
 /* Settings accent neutralization: the ui-tint wash breaks the settings panel (see photo) */
 :root[data-ui-tint] #settings-panel{--tinted-surface:#202020;--tinted-active:#272727;--tinted-chrome:#171717}
 :root[data-ui-tint] #settings-panel.ext-surface{background:linear-gradient(145deg,#202020,#1d1d1d 75%)}
-</style>
-<script>
+]]></style>
+<script><![CDATA[
 (function(){
   function proxiedNav(url){
     if (typeof window.goToUrl === 'function') window.goToUrl(url);
@@ -4055,6 +4055,6 @@ THE SOFTWARE.
     else if (a.id === 'umbraGamesLink') { e.preventDefault(); e.stopPropagation(); if (window.__umbraOpenGames) window.__umbraOpenGames(); }
   }, true);
 })();
-</script>
+]]></script>
 </body></html></foreignObject>
 </svg>
