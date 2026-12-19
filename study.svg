@@ -3837,7 +3837,7 @@ THE SOFTWARE.
     '<main id="grid"></main>',
     '<p id="status" role="status">Loading games…</p>',
     '<div id="pager"><button class="hbtn" id="prev"><i class="ri-arrow-left-s-line"></i>Prev</button><span id="pg"></span><button class="hbtn" id="next">Next<i class="ri-arrow-right-s-line"></i></button></div>',
-    '<div id="player" hidden><div id="p-head"><strong id="p-title"></strong><button class="hbtn" id="p-close" aria-label="Close game"><i class="ri-close-line"></i></button></div><iframe id="p-frame" title="Game" allow="autoplay; fullscreen; pointer-lock; gamepad" allowfullscreen></iframe></div>',
+    '<div id="player" hidden><div id="p-head"><strong id="p-title"></strong><span><button class="hbtn" id="p-fs" aria-label="Fullscreen game"><i class="ri-fullscreen-line"></i></button><button class="hbtn" id="p-close" aria-label="Close game"><i class="ri-close-line"></i></button></span></div><iframe id="p-frame" title="Game" allow="autoplay; fullscreen; pointer-lock; gamepad" allowfullscreen></iframe></div>',
     '<scr' + 'ipt>',
     '(async function(){',
     'var LUMIN_CDN="https://cdn.jsdelivr.net/gh/luminsdk/script@latest/lumin.min.js";',
@@ -3884,6 +3884,7 @@ THE SOFTWARE.
     '}',
     'function closePlayer(){ player.hidden=true; pFrame.removeAttribute("src"); }',
     'document.getElementById("p-close").addEventListener("click", closePlayer);',
+    'document.getElementById("p-fs").addEventListener("click",function(){ var el=document.getElementById("player"); try{ var pr=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} });',
     'document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !player.hidden) closePlayer(); });',
     'document.getElementById("prev").addEventListener("click",function(){ if(page>1){ page--; load(); } });',
     'document.getElementById("next").addEventListener("click",function(){ if(page<pages){ page++; load(); } });',
@@ -3916,9 +3917,42 @@ THE SOFTWARE.
     '<' + '/script>',
     '</body></html>'
   ].join('');
+  var _gamesPrevAddr = null;
+  var _gamesAddrTimer = 0;
+  var _gamesAddrActive = false;
+  var _gamesPrevTabUrl = null;
+  function _gamesActiveTab(){
+    try { if (typeof tabs !== 'undefined' && typeof activeTabId !== 'undefined') { for (var i = 0; i < tabs.length; i++) if (tabs[i].id === activeTabId) return tabs[i]; } } catch (e) {}
+    return null;
+  }
+  function _gamesRestoreAddr(){
+    var inp = document.getElementById('addrInput');
+    if (inp && _gamesPrevAddr !== null) inp.value = _gamesPrevAddr;
+    try { var t = _gamesActiveTab(); if (t && _gamesPrevTabUrl !== null) t.url = _gamesPrevTabUrl; } catch (e) {}
+    _gamesAddrActive = false;
+    if (_gamesAddrTimer) { clearInterval(_gamesAddrTimer); _gamesAddrTimer = 0; }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('#umbra-games-back') : null;
+    if (b) _gamesRestoreAddr();
+  }, true);
   window.__umbraOpenGames = function(){
     var p = document.getElementById('umbra-games');
     if (!p) return;
+    var inp = document.getElementById('addrInput');
+    if (inp && !_gamesAddrActive) {
+      _gamesAddrActive = true;
+      _gamesPrevAddr = inp.value;
+      inp.value = 'umbra://games';
+      try { var t = _gamesActiveTab(); if (t) { _gamesPrevTabUrl = t.url; t.url = 'umbra://games'; } } catch (e) {}
+      if (_gamesAddrTimer) clearInterval(_gamesAddrTimer);
+      _gamesAddrTimer = setInterval(function(){
+        var cur = document.getElementById('addrInput');
+        var panel = document.getElementById('umbra-games');
+        if (!cur || !panel || panel.hidden) { clearInterval(_gamesAddrTimer); _gamesAddrTimer = 0; return; }
+        if (cur.value !== 'umbra://games') cur.value = 'umbra://games';
+      }, 400);
+    }
     var gf = document.getElementById('umbra-games-frame');
     if (!gf) {
       gf = document.createElement('iframe');
