@@ -387,6 +387,18 @@
 					background 0.12s,
 					color 0.12s;
 			}
+			.tab-x {
+				padding: 0;
+				color: rgba(255, 255, 255, 0.65);
+			}
+			.tab-x > * {
+				display: none;
+			}
+			.tab-x::before {
+				content: "×" / "";
+				font: 14px/1 system-ui, sans-serif;
+			}
+			.tab-x:focus-visible,
 			.tab:hover .tab-x,
 			.tab.active .tab-x {
 				opacity: 1;
