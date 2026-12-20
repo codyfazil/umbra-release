@@ -3795,6 +3795,11 @@ THE SOFTWARE.
     '#player[hidden]{display:none}',
     '#p-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.2rem;background:#171717}#p-head span{display:flex;gap:.65rem}#p-head button{padding:.7rem;background:#252525}#p-head button:hover{background:#383838}',
     '#p-head strong{overflow-wrap:anywhere}',
+    '#cats{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;padding:0 clamp(1rem,3vw,2rem) 1rem}',
+    '.chip{background:#1b1b1b;border-radius:999px;padding:.4rem .9rem;font-size:.82rem;color:#ccc}',
+    '.chip:hover{background:#2a2a2a}',
+    '.chip[aria-pressed="true"]{background:#eee;color:#141414;font-weight:700}',
+    '.chip[aria-pressed="true"]:hover{background:#fff}',
     '#p-frame{flex:1;width:100%;border:0;background:#000}',
     '.ic{width:1.05em;height:1.05em;vertical-align:-.15em}',
     '</style></head><body>',
@@ -3802,6 +3807,7 @@ THE SOFTWARE.
     '<h1>Games</h1>',
     '<form id="game-search" role="search"><input id="q" type="search" placeholder="Find a game…" aria-label="Search games"><button type="submit" class="hbtn" aria-label="Search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button></form>',
     '</header>',
+    '<nav id="cats" aria-label="Categories"></nav>',
     "<p id=\"status\" role=\"status\">Loading games…</p>",
     '<main id="grid"></main>',
     '<button id="retry" class="hbtn" type="button" hidden>Retry</button>',
@@ -3816,7 +3822,7 @@ THE SOFTWARE.
     'var allGames=null;',
     'var grid=document.getElementById("grid"), status=document.getElementById("status"), pgEl=document.getElementById("pg"), qEl=document.getElementById("q");',
     'var player=document.getElementById("player"), pFrame=document.getElementById("p-frame"), pTitle=document.getElementById("p-title");',
-    'var page=1, pages=1, q="", LIM=24, seq=0, lastTrigger=null, opening=false, boot=null;',
+    'var page=1, pages=1, q="", cat="", LIM=24, seq=0, lastTrigger=null, opening=false, boot=null;',
     'var previous=document.getElementById("prev"), next=document.getElementById("next"), retry=document.getElementById("retry");',
     "var requestedPage=1, rotation=0, catalog=null, coverIndex=0;",
     "function fail(msg){ status.textContent = msg; }",
@@ -3874,7 +3880,8 @@ THE SOFTWARE.
     '    if(!allGames) allGames=await connect();',
     '    if(my!==seq) return;',
     '    var needle=q.toLowerCase();',
-    '    var matches=needle ? allGames.filter(function(g){ return g.name.toLowerCase().indexOf(needle)!==-1; }) : allGames;',
+    '    var matches=allGames.filter(function(g){ if(needle && g.name.toLowerCase().indexOf(needle)===-1) return false; if(cat && !(Array.isArray(g.special) && g.special.some(function(t){ return String(t).toLowerCase()===cat; }))) return false; return true; });',
+    '    renderCategories();',
     '    pages=Math.max(1,Math.ceil(matches.length/LIM));',
     '    page=Math.min(Math.max(1,targetPage),pages);',
     '    var games=matches.slice((page-1)*LIM,page*LIM);',
@@ -3889,16 +3896,38 @@ THE SOFTWARE.
     '  }',
     '}',
     'function setPlaying(playing){ document.querySelectorAll("header,#grid,#pager,#retry").forEach(function(el){ el.inert=playing; }); }',
+    'var catsRendered=false;',
+    'function renderCategories(){',
+    '  if(catsRendered) { Array.from(document.getElementById("cats").children).forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.tag===cat)); }); return; }',
+    '  var counts={};',
+    '  allGames.forEach(function(g){ (Array.isArray(g.special)?g.special:[]).forEach(function(t){ t=String(t).toLowerCase(); counts[t]=(counts[t]||0)+1; }); });',
+    '  var tags=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; }).slice(0,8);',
+    '  var catsEl=document.getElementById("cats");',
+    '  var all=document.createElement("button"); all.type="button"; all.className="chip"; all.dataset.tag=""; all.textContent="All"; all.setAttribute("aria-pressed", String(!cat));',
+    '  all.addEventListener("click",function(){ if(cat==="") return; cat=""; load(1); });',
+    '  catsEl.replaceChildren(all);',
+    '  tags.forEach(function(t){',
+    '    var b=document.createElement("button"); b.type="button"; b.className="chip"; b.dataset.tag=t; b.textContent=t.toUpperCase(); b.setAttribute("aria-pressed", String(cat===t));',
+    '    b.addEventListener("click",function(){ if(cat===t) return; cat=t; load(1); });',
+    '    catsEl.appendChild(b);',
+    '  });',
+    '  catsRendered=true;',
+    '}',
     "async function openGame(game, trigger){",
-    "  if(opening) return;",
+    "  if(opening || !player.hidden) return;",
     "  opening=true; lastTrigger=trigger;",
     "  fail(game ? \"Opening \" + game.name + \"…\" : \"Picking a game…\");",
     "  try{",
     "    if(!allGames) allGames=await connect();",
     "    if(!game) game=allGames[Math.floor(Math.random()*allGames.length)];",
     "    if(!game) throw new Error(\"No random game was available.\");",
-    "    parent.postMessage({__umbraPlayGame:\"https://gn-math.dev/games.html?id=\"+game.id},\"*\");",
+    "    pTitle.textContent=game.name;",
+    "    pFrame.src=\"https://gn-math.dev/games.html?id=\"+game.id;",
+    "    player.hidden=false; setPlaying(true);",
+    "    document.getElementById(\"p-close\").focus();",
+    "    fail(\"\");",
     "  }catch(error){",
+    "    pFrame.removeAttribute(\"src\"); player.hidden=true; setPlaying(false);",
     "    fail(\"Could not start game. \" + error.message);",
     "    trigger.focus();",
     "  }finally{",
@@ -3907,7 +3936,7 @@ THE SOFTWARE.
     "}",
     'function closePlayer(){ player.hidden=true; pFrame.removeAttribute("src"); setPlaying(false); (lastTrigger?.isConnected ? lastTrigger : qEl).focus(); }',
     'document.getElementById("p-close").addEventListener("click", closePlayer);',
-    'document.getElementById("p-fs").addEventListener("click",function(){ var el=document.getElementById("player"); try{ var pr=(el.requestFullscreen||el.webkitRequestFullscreen).call(el); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} });',
+    'document.getElementById("p-fs").addEventListener("click",function(){ try{ var pr=(pFrame.requestFullscreen||pFrame.webkitRequestFullscreen).call(pFrame); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){} });',
     'document.addEventListener("keydown",function(e){ if(e.key==="Escape" && !player.hidden) closePlayer(); });',
     'previous.addEventListener("click",function(){ if(page>1) load(page-1, previous); });',
     'next.addEventListener("click",function(){ if(page<pages) load(page+1, next); });',
@@ -3953,21 +3982,41 @@ THE SOFTWARE.
     _gamesRestoreAddr();
   }
   document.addEventListener('click', function(event){
-    if (event.target.closest?.('#btnHome,#btnBack,#tabbar')) closeGames();
+    if (event.target.closest?.('#btnHome,#btnBack')) closeGames();
   }, true);
   document.addEventListener('keydown', function(event){
-    if (event.key === 'Enter' && event.target.id === 'addrInput' && event.target.value !== 'umbra://games') {
+    if (event.key === 'Enter' && event.target.id === 'addrInput' && event.target.value !== 'umbra://games' && _gamesTab && typeof activeTabId !== 'undefined' && activeTabId === _gamesTab.id) {
       var address = event.target.value;
       closeGames();
       event.target.value = address;
     }
   }, true);
-  window.addEventListener('message', function(event){
-    if (!event.data || typeof event.data.__umbraPlayGame !== 'string') return;
-    var url = event.data.__umbraPlayGame;
-    closeGames();
-    if (typeof goToUrl === 'function') goToUrl(url);
-  });
+  function _gamesShowPanel(){
+    var p = document.getElementById('umbra-games');
+    if (p) p.hidden = false;
+    var inp = document.getElementById('addrInput');
+    if (inp) inp.value = 'umbra://games';
+    var cs = document.getElementById('compass-shortcuts');
+    if (cs) cs.hidden = true;
+  }
+  setInterval(function(){
+    if (!_gamesTab) return;
+    var stillOpen = false;
+    try { for (var i = 0; i < tabs.length; i++) if (tabs[i] === _gamesTab) { stillOpen = true; break; } } catch (e) {}
+    var panel = document.getElementById('umbra-games');
+    if (!stillOpen) {
+      if (panel) panel.hidden = true;
+      document.getElementById('umbra-games-frame')?.remove();
+      _gamesTab = null; _gamesPrevAddr = null; _gamesPrevTabUrl = null; _gamesPrevTabTitle = null;
+      return;
+    }
+    var onGamesTab = typeof activeTabId !== 'undefined' && activeTabId === _gamesTab.id;
+    if (!onGamesTab) {
+      if (panel && !panel.hidden) panel.hidden = true;
+      return;
+    }
+    if (panel && panel.hidden) _gamesShowPanel();
+  }, 200);
   window.__umbraOpenGames = function(){
     var p = document.getElementById('umbra-games');
     if (!p) return;
