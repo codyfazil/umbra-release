@@ -3616,10 +3616,7 @@ THE SOFTWARE.
 			<div id="nt-topbar">
 				<span class="nt-clock" id="ntClock">00:00</span>
 				<span class="nt-date" id="ntDate"></span>
-				<span class="nt-revisions" aria-label="Build revisions">
-					<span title="43a2c1a6a314d0f5d6b476041932ac3708814aff">Source 43a2c1a</span>
-					<span title="c3dad623f88245d665fb910cc41de4a6594e032e">Packed c3dad62</span>
-				</span>
+				<span class="nt-revisions" aria-label="Release revision" title="2b11985cd2fe8a0d38c83d58edf93d5576fc45d6">Release 2b11985</span>
 			</div>
 
 			<nav id="compass-shortcuts" class="ext-surface" aria-labelledby="compass-shortcuts-title" hidden="">
