@@ -4418,5 +4418,79 @@ THE SOFTWARE.
   }, true);
 })();
 </script>
+<script>
+(function(){
+  // Saves the open tab list so it survives closing and reopening Umbra. Uses
+  // only the globals the shell already exposes for this purpose (tabs,
+  // activeTabId, renderTabBar, goToUrl, window.createTab) — no shell code is
+  // modified, this is a self-contained add-on appended after it starts.
+  var KEY = 'umbra-saved-tabs';
+  function snapshotTabs(){
+    try {
+      if (typeof tabs === 'undefined' || !Array.isArray(tabs)) return;
+      var saved = tabs
+        .filter(function(t){ return t && /^https?:\/\//i.test(t.url || ''); })
+        .map(function(t){ return { url: t.url, title: t.title || '' }; });
+      if (!saved.length) return;
+      var activeIndex = 0;
+      if (typeof activeTabId !== 'undefined') {
+        var activeTab = tabs.find(function(t){ return t.id === activeTabId; });
+        if (activeTab) {
+          var found = saved.findIndex(function(s){ return s.url === activeTab.url; });
+          if (found !== -1) activeIndex = found;
+        }
+      }
+      localStorage.setItem(KEY, JSON.stringify({ tabs: saved, activeIndex: activeIndex }));
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') snapshotTabs(); });
+  window.addEventListener('pagehide', snapshotTabs);
+  setInterval(snapshotTabs, 60000); // safety net if nothing else triggers a save
+  if (typeof window.renderTabBar === 'function') {
+    var origRenderTabBar = window.renderTabBar;
+    window.renderTabBar = function(){
+      var result = origRenderTabBar.apply(this, arguments);
+      snapshotTabs();
+      return result;
+    };
+  }
+
+  function restoreTabs(){
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (!raw) return;
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return; }
+    if (!data || !Array.isArray(data.tabs) || !data.tabs.length) return;
+    // Only step in on a genuinely fresh start (one default/blank tab); never
+    // override a tab Umbra was opened with on purpose (a shared link, etc).
+    if (typeof tabs === 'undefined' || !Array.isArray(tabs) || tabs.length !== 1) return;
+    var current = tabs[0];
+    if (current && /^https?:\/\//i.test(current.url || '')) return;
+    var list = data.tabs;
+    var activeIndex = Number.isInteger(data.activeIndex) && data.activeIndex >= 0 && data.activeIndex < list.length ? data.activeIndex : 0;
+    if (typeof goToUrl !== 'function' || !current) return;
+    goToUrl(list[activeIndex].url, current.id);
+    // window.createTab isn't actually wired up in this build (only referenced
+    // behind a typeof guard elsewhere); drive the real "New tab" button
+    // instead, then navigate each freshly-created tab by id.
+    var newTabBtn = document.querySelector('[aria-label="New tab"]');
+    if (newTabBtn) {
+      for (var i = 0; i < list.length; i++) {
+        if (i === activeIndex) continue;
+        newTabBtn.click();
+        if (typeof activeTabId !== 'undefined') goToUrl(list[i].url, activeTabId);
+      }
+      // each new tab activates itself as it's created; refocus whichever tab
+      // was actually active when the session was saved.
+      var backTo = document.querySelector('.tab[data-id="' + current.id + '"]');
+      if (backTo) backTo.click();
+    }
+  }
+  // Give the shell's own startup a moment to settle before deciding whether
+  // this is a fresh start worth restoring into.
+  setTimeout(restoreTabs, 500);
+})();
+</script>
 </body>
 </html>
