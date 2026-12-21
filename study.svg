@@ -4392,7 +4392,7 @@ THE SOFTWARE.
 	const menu = document.querySelector('.nt-revisions');
 	const status = menu.querySelector('[role="status"]');
 	const files = { 'index.html': 'umbra.html', 'study.svg': 'umbra.svg' };
-	const release = 'umbra-style-20261221';
+	const release = 'umbra-watch-20261221';
 	const base = 'https://raw.githubusercontent.com/codyfazil/umbra-release/refs/tags/' + release + '/';
 	menu.addEventListener('click', async event => {
 		const button = event.target.closest('[data-release-file]');
