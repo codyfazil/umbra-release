@@ -547,30 +547,76 @@
 				pointer-events: auto;
 			}
 			.nt-revisions summary {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+				padding: 5px 9px;
+				border-radius: 999px;
+				background: #ffffff0d;
+				color: #d2d2d2;
 				cursor: pointer;
 				list-style: none;
+				transition: background .16s, color .16s;
 			}
 			.nt-revisions summary::-webkit-details-marker { display: none; }
+			.nt-revisions summary::after {
+				content: "";
+				width: 5px;
+				height: 5px;
+				border-right: 1px solid currentColor;
+				border-bottom: 1px solid currentColor;
+				transform: translateY(-1px) rotate(45deg);
+				transition: transform .16s;
+			}
+			.nt-revisions[open] summary::after { transform: translateY(2px) rotate(225deg); }
+			.nt-revisions summary:hover,
+			.nt-revisions[open] summary { background: #ffffff20; color: #fff; }
 			.nt-release-downloads {
 				position: absolute;
 				top: calc(100% + 8px);
 				right: 0;
 				display: grid;
-				gap: 6px;
-				min-width: 120px;
-				padding: 8px;
-				border-radius: 10px;
-				background: #202020;
+				gap: 4px;
+				width: 158px;
+				padding: 5px;
+				border-radius: 12px;
+				background: #1d1d1d;
+				box-shadow: 0 10px 28px #0009;
+				font: 12px Inter, system-ui, sans-serif;
+			}
+			.nt-revisions[open] .nt-release-downloads { animation: nt-release-in .16s ease-out both; }
+			@keyframes nt-release-in {
+				from { opacity: 0; transform: translateY(-4px); }
+				to { opacity: 1; transform: translateY(0); }
 			}
 			.nt-release-downloads button {
+				display: flex;
+				align-items: center;
+				gap: 9px;
 				border: 0;
-				border-radius: 6px;
-				padding: 6px;
-				background: #333;
+				border-radius: 8px;
+				padding: 9px 10px;
+				background: transparent;
 				color: #eee;
+				font: inherit;
+				text-align: left;
 				cursor: pointer;
 			}
+			.nt-release-downloads button::before {
+				content: "↓" / "";
+				color: #aaa;
+				font-size: 15px;
+				line-height: 1;
+			}
+			.nt-release-downloads button:hover:not(:disabled) { background: #ffffff12; }
+			.nt-release-downloads button:disabled { opacity: .5; cursor: wait; }
+			.nt-revisions :focus-visible { outline: 2px solid #e5e5e5; outline-offset: 1px; }
+			.nt-release-downloads [role="status"] { padding: 4px 10px; color: #bbb; }
 			.nt-release-downloads [role="status"]:empty { display: none; }
+			@media (prefers-reduced-motion: reduce) {
+				.nt-revisions[open] .nt-release-downloads { animation: none; }
+				.nt-revisions summary, .nt-revisions summary::after { transition: none; }
+			}
 			#nt-logo {
 				cursor: pointer;
 				opacity: 0.96;
@@ -4616,7 +4662,7 @@ THE SOFTWARE.
 	const menu = document.querySelector('.nt-revisions');
 	const status = menu.querySelector('[role="status"]');
 	const files = { 'index.html': 'umbra.html', 'study.svg': 'umbra.svg' };
-	const release = 'umbra-download-20261220';
+	const release = 'umbra-download-20261221';
 	const base = 'https://raw.githubusercontent.com/codyfazil/umbra-release/refs/tags/' + release + '/';
 	menu.addEventListener('click', async event => {
 		const button = event.target.closest('[data-release-file]');
